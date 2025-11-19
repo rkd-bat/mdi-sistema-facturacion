@@ -1,0 +1,46 @@
+services:
+    app:
+        build:
+            context: .
+            dockerfile: docker/php/Dockerfile
+        container_name: facturacion_app
+        working_dir: /var/www/html
+        volumes:
+            - .:/var/www/html
+        networks:
+            - facturacion_net
+
+    web:
+        image: nginx:stable-alpine
+        container_name: facturacion_web
+        ports:
+            - "80:80"
+        volumes:
+            - .:/var/www/html
+            - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+        depends_on:
+            - app
+        networks:
+            - facturacion_net
+
+    db:
+        image: mysql:8.0
+        container_name: facturacion_db
+        restart: unless-stopped
+        environment:
+            MYSQL_ROOT_PASSWORD: root
+            MYSQL_DATABASE: mdi
+            MYSQL_USER: mdi
+            MYSQL_PASSWORD: mdi123
+        ports:
+            - "3307:3306"
+        volumes:
+            - db_data:/var/lib/mysql
+        networks:
+            - facturacion_net
+
+networks:
+    facturacion_net:
+
+volumes:
+    db_data:
